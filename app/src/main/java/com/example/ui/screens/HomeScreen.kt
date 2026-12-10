@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.ads.AdsManager
 import com.example.downloader.SampleLink
 import com.example.downloader.VideoExtractor
 import com.example.downloader.VideoQualityOption
@@ -320,10 +322,12 @@ fun HomeScreen(
                     // 1-Click Fast Download Action Button
                     Button(
                         onClick = {
-                            if (urlInput.isNotBlank()) {
-                                viewModel.startOneClickDownload(selectedQuality)
-                            } else {
-                                viewModel.analyzeUrl()
+                            AdsManager.showInterstitial(context as Activity) {
+                                if (urlInput.isNotBlank()) {
+                                    viewModel.startOneClickDownload(selectedQuality)
+                                } else {
+                                    viewModel.analyzeUrl()
+                                }
                             }
                         },
                         enabled = !isAnalyzing,
@@ -531,7 +535,9 @@ fun HomeScreen(
                             // Confirm Download Button
                             Button(
                                 onClick = {
-                                    viewModel.startOneClickDownload(selectedQuality)
+                                    AdsManager.showInterstitial(context as Activity) {
+                                        viewModel.startOneClickDownload(selectedQuality)
+                                    }
                                 },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(

@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
@@ -39,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.ads.AdsManager
+import com.example.ads.BannerAdView
 import com.example.ui.components.VideoPlayerDialog
 import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
@@ -60,6 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AdsManager.initialize(this)
 
         handleIncomingIntent(intent)
 
@@ -106,7 +110,9 @@ fun MainAppScreen(viewModel: VideoViewModel) {
         modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            NavigationBar(
+            Column {
+                BannerAdView(modifier = Modifier.fillMaxWidth())
+                NavigationBar(
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .testTag("bottom_navigation_bar"),
@@ -145,6 +151,7 @@ fun MainAppScreen(viewModel: VideoViewModel) {
                         ),
                         modifier = Modifier.testTag("nav_tab_${tab.name}")
                     )
+                }
                 }
             }
         }
