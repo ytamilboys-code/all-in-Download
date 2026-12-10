@@ -34,7 +34,7 @@ object AdsManager {
         loadingInterstitial = true
         InterstitialAd.load(
             context,
-            AdUnits.interstitial,
+            AdUnitIds.interstitial,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
@@ -79,7 +79,7 @@ object AdsManager {
         loadingRewarded = true
         RewardedAd.load(
             context,
-            AdUnits.rewarded,
+            AdUnitIds.rewarded,
             AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
