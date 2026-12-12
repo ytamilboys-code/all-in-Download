@@ -1,5 +1,7 @@
 package com.example.ads
 
+import com.example.BuildConfig
+
 object AdUnitIds {
     val banner: String
         get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/6300978111"
