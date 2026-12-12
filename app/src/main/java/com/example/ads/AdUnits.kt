@@ -1,7 +1,13 @@
 package com.example.ads
 
 object AdUnitIds {
-    const val banner = "ca-app-pub-5188079514897026/4146251148"
-    const val interstitial = "ca-app-pub-5188079514897026/1968031553"
-    const val rewarded = "ca-app-pub-5188079514897026/6556792066"
+    val banner: String
+        get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/6300978111"
+        else "ca-app-pub-5188079514897026/4146251148"
+    val interstitial: String
+        get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/1033173712"
+        else "ca-app-pub-5188079514897026/1968031553"
+    val rewarded: String
+        get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/5354046379"
+        else "ca-app-pub-5188079514897026/6556792066"
 }

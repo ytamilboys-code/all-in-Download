@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -65,6 +66,7 @@ fun SettingsScreen(
     var autoPasteEnabled by remember { mutableStateOf(true) }
     var selectedQuality by remember { mutableStateOf("1080p Full HD") }
     var qualityMenuExpanded by remember { mutableStateOf(false) }
+    var showRewardIntro by remember { mutableStateOf(false) }
 
     val completedCount = allVideos.count { it.status == DownloadStatus.COMPLETED }
 
@@ -263,7 +265,7 @@ fun SettingsScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { AdsManager.showRewarded(context as android.app.Activity) }
+                    .clickable { showRewardIntro = true }
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -289,9 +291,49 @@ fun SettingsScreen(
                     }
                 }
             }
+            if (showRewardIntro) {
+                AlertDialog(
+                    onDismissRequest = { showRewardIntro = false },
+                    title = {
+                        Text(if (isTamil) "விளம்பரத்தைப் பார்க்க விருப்பமா?" else "Watch a rewarded ad?")
+                    },
+                    text = {
+                        Text(
+                            if (isTamil)
+                                "விளம்பரம் தொடங்குவதற்கு முன் இதைத் தவிர்க்கலாம். பார்த்த பிறகு ஆப்பை ஆதரிக்கிறீர்கள்."
+                            else
+                                "A short rewarded interstitial will start only if you choose Watch. You can choose Not now."
+                        )
+                    },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            showRewardIntro = false
+                            AdsManager.showRewarded(context as android.app.Activity)
+                        }) {
+                            Text(if (isTamil) "பார்க்கவும்" else "Watch")
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { showRewardIntro = false }) {
+                            Text(if (isTamil) "இப்போது வேண்டாம்" else "Not now")
+                        }
+                    }
+                )
+            }
         }
 
         // About & Safety Notice
+        if (AdsManager.privacyOptionsRequired) {
+            item {
+                OutlinedButton(
+                    onClick = { AdsManager.showPrivacyOptions(context as android.app.Activity) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (isTamil) "விளம்பர தனியுரிமை விருப்பங்கள்" else "Ad privacy options")
+                }
+            }
+        }
+
         item {
             Card(
                 shape = RoundedCornerShape(16.dp),

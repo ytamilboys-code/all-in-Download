@@ -64,13 +64,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        AdsManager.initialize(this)
-
         handleIncomingIntent(intent)
-
-        setContent {
-            MyApplicationTheme {
-                MainAppScreen(viewModel = viewModel)
+        AdsManager.initialize(this) {
+            setContent {
+                MyApplicationTheme {
+                    MainAppScreen(viewModel = viewModel)
+                }
             }
         }
     }
@@ -190,4 +189,3 @@ fun MainAppScreen(viewModel: VideoViewModel) {
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(text = "Hello $name!", modifier = modifier)
 }
-

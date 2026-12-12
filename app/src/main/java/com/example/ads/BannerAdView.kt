@@ -10,6 +10,7 @@ import com.google.android.gms.ads.AdView
 /** Compose wrapper for a standard AdMob banner. */
 @Composable
 fun BannerAdView(modifier: Modifier = Modifier) {
+    if (!AdsManager.adsAllowed) return
     AndroidView(
         modifier = modifier,
         factory = { context ->

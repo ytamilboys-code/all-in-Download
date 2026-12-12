@@ -11,25 +11,53 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import com.google.android.gms.ads.rewarded.RewardedAd
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAd
+import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAdLoadCallback
+import com.google.android.gms.ads.OnUserEarnedRewardListener
 
-/** Loads and shows the AdMob banner, interstitial and rewarded ads. */
+/** Loads and shows the AdMob banner, interstitial and rewarded-interstitial ads. */
 object AdsManager {
     private const val TAG = "AdsManager"
 
     private var interstitial: InterstitialAd? = null
-    private var rewarded: RewardedAd? = null
+    private var rewarded: RewardedInterstitialAd? = null
     private var loadingInterstitial = false
     private var loadingRewarded = false
+    private var canRequestAds = false
 
-    fun initialize(context: Context) {
-        MobileAds.initialize(context) { }
-        loadInterstitial(context)
-        loadRewarded(context)
+    val adsAllowed: Boolean
+        get() = canRequestAds
+
+    val privacyOptionsRequired: Boolean
+        get() = ConsentManager.privacyOptionsRequired
+
+    fun showPrivacyOptions(activity: Activity) {
+        ConsentManager.showPrivacyOptions(activity) { allowed ->
+            canRequestAds = allowed
+            if (!allowed) {
+                interstitial = null
+                rewarded = null
+            }
+        }
+    }
+
+    fun initialize(activity: Activity, onComplete: () -> Unit = {}) {
+        ConsentManager.gather(activity) { allowed ->
+            canRequestAds = allowed
+            if (allowed) {
+                MobileAds.initialize(activity) {
+                    loadInterstitial(activity)
+                    loadRewarded(activity)
+                    activity.runOnUiThread(onComplete)
+                }
+            } else {
+                activity.runOnUiThread(onComplete)
+            }
+        }
     }
 
     fun loadInterstitial(context: Context) {
+        if (!canRequestAds) return
         if (interstitial != null || loadingInterstitial) return
         loadingInterstitial = true
         InterstitialAd.load(
@@ -75,14 +103,15 @@ object AdsManager {
     }
 
     fun loadRewarded(context: Context) {
+        if (!canRequestAds) return
         if (rewarded != null || loadingRewarded) return
         loadingRewarded = true
-        RewardedAd.load(
+        RewardedInterstitialAd.load(
             context,
             AdUnitIds.rewarded,
             AdRequest.Builder().build(),
-            object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(ad: RewardedAd) {
+            object : RewardedInterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: RewardedInterstitialAd) {
                     rewarded = ad
                     loadingRewarded = false
                 }
@@ -114,6 +143,10 @@ object AdsManager {
                 loadRewarded(activity)
             }
         }
-        ad.show(activity) { onReward() }
+        ad.show(activity, object : OnUserEarnedRewardListener {
+            override fun onUserEarnedReward(rewardItem: com.google.android.gms.ads.rewarded.RewardItem) {
+                onReward()
+            }
+        })
     }
 }
