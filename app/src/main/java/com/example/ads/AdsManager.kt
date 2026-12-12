@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.runtime.mutableIntStateOf
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -24,6 +25,7 @@ object AdsManager {
     private var loadingInterstitial = false
     private var loadingRewarded = false
     private var canRequestAds = false
+    val consentRevision = mutableIntStateOf(0)
 
     val adsAllowed: Boolean
         get() = canRequestAds
@@ -34,6 +36,7 @@ object AdsManager {
     fun showPrivacyOptions(activity: Activity) {
         ConsentManager.showPrivacyOptions(activity) { allowed ->
             canRequestAds = allowed
+            consentRevision.intValue++
             if (!allowed) {
                 interstitial = null
                 rewarded = null
